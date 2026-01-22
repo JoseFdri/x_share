@@ -36,15 +36,19 @@ export function ClientApp() {
   };
 
   return (
-    <Box className="min-h-screen bg-white dark:bg-zinc-950">
-      <Box className="mx-auto max-w-2xl px-4 py-8">
+    <Box className="min-h-screen bg-[var(--background)]">
+      <Box className="mx-auto max-w-2xl px-4 py-12">
         <Flex direction="column" gap="6">
-          <Box className="text-center">
-            <Heading size="7" weight="bold" className="text-balance">
+          <Box className="text-center mb-4">
+            <Heading
+              size="8"
+              weight="bold"
+              className="text-balance bg-gradient-to-r from-[var(--accent)] to-[#a78bfa] bg-clip-text text-transparent"
+            >
               X Share
             </Heading>
-            <Box mt="2">
-              <p className="text-zinc-600 dark:text-zinc-400">
+            <Box mt="3">
+              <p className="text-[var(--muted)]">
                 Share files and text across devices on your local network
               </p>
             </Box>

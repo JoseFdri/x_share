@@ -38,11 +38,34 @@ export function FileList({ files, onDownload, onDelete }: FileListProps) {
         <Text as="label" size="2" weight="medium" mb="2">
           Shared Files
         </Text>
-        <Box className="mt-2 rounded-lg border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <Text size="2" color="gray" align="center">
+        <Flex
+          align="center"
+          justify="center"
+          direction="column"
+          gap="2"
+          className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-8"
+        >
+          <Box className="rounded-full bg-[var(--muted)]/10 p-3">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-[var(--muted)]"
+              aria-hidden="true"
+            >
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+          </Box>
+          <Text size="2" className="text-[var(--muted)]" align="center">
             No files shared yet
           </Text>
-        </Box>
+        </Flex>
       </Box>
     );
   }
@@ -58,17 +81,17 @@ export function FileList({ files, onDownload, onDelete }: FileListProps) {
             key={file.id}
             align="center"
             justify="between"
-            className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 transition-colors duration-150 hover:bg-[var(--card-hover)]"
           >
             <Box className="min-w-0 flex-1">
-              <Text as="p" size="2" weight="medium" className="truncate">
+              <Text as="p" size="2" weight="medium" className="truncate text-[var(--foreground)]">
                 {file.name}
               </Text>
               <Flex gap="3" mt="1">
-                <Text size="1" color="gray">
+                <Text size="1" className="text-[var(--muted)]">
                   {formatFileSize(file.size)}
                 </Text>
-                <Text size="1" color="gray">
+                <Text size="1" className="text-[var(--muted)]">
                   {formatDate(file.uploadedAt)}
                 </Text>
               </Flex>

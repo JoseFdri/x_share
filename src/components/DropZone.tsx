@@ -76,19 +76,40 @@ export function DropZone({ onFileSelect, isUploading }: DropZoneProps) {
         onDrop={handleDrop}
         align="center"
         justify="center"
-        className={`mt-2 cursor-pointer rounded-lg border-2 border-dashed p-8 transition-[border-color,background-color] duration-150 ${
+        direction="column"
+        gap="2"
+        className={`mt-2 cursor-pointer rounded-xl border-2 border-dashed p-10 transition-[border-color,background-color] duration-200 ${
           isDragging
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-950"
-            : "border-zinc-300 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-600"
+            ? "border-[var(--accent)] bg-[var(--accent)]/10"
+            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--accent)]/50 hover:bg-[var(--card-hover)]"
         } ${isUploading ? "pointer-events-none opacity-50" : ""}`}
         aria-label="Upload file drop zone"
       >
-        <Text size="2" color="gray" align="center">
+        <Box className="mb-2 rounded-full bg-[var(--accent)]/10 p-3">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-[var(--accent)]"
+            aria-hidden="true"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </Box>
+        <Text size="2" className="text-[var(--muted)]" align="center">
           {isUploading ? (
             "Uploading\u2026"
           ) : (
             <>
-              Drag & drop a file here, or <Text color="blue">browse</Text>
+              Drag & drop a file here, or{" "}
+              <Text className="text-[var(--accent)] font-medium">browse</Text>
             </>
           )}
         </Text>
