@@ -53,6 +53,14 @@ class Store {
     return newFile;
   }
 
+  addFileFromMetadata(file: FileMetadata): void {
+    // Avoid duplicates
+    if (!this.state.files.some((f) => f.id === file.id)) {
+      this.state.files.push(file);
+      this.notify();
+    }
+  }
+
   removeFile(id: string): boolean {
     const index = this.state.files.findIndex((f) => f.id === id);
     if (index !== -1) {
@@ -73,4 +81,12 @@ class Store {
   }
 }
 
-export const store = new Store();
+// Use globalThis to ensure the same store instance across all module contexts
+// This is necessary because Next.js API routes run in a separate context from the custom server
+const globalStore = globalThis as typeof globalThis & { __xshare_store?: Store };
+
+if (!globalStore.__xshare_store) {
+  globalStore.__xshare_store = new Store();
+}
+
+export const store = globalStore.__xshare_store;

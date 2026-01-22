@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { writeFile } from "fs/promises";
 import { join } from "path";
-import { store } from "@/lib/store";
+import { v7 as uuidv7 } from "uuid";
 
 export async function POST(request: Request) {
   const formData = await request.formData();
@@ -14,12 +14,14 @@ export async function POST(request: Request) {
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
 
-  // Add to store to get the UUID
-  const fileMetadata = store.addFile({
+  // Generate file metadata (store will be updated via WebSocket)
+  const fileMetadata = {
+    id: uuidv7(),
     name: file.name,
     size: file.size,
     mimeType: file.type || "application/octet-stream",
-  });
+    uploadedAt: new Date(),
+  };
 
   // Save file with UUID as filename
   const uploadsDir = join(process.cwd(), "uploads");

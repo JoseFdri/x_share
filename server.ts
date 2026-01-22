@@ -52,6 +52,24 @@ app.prepare().then(() => {
     }
   });
 
+  // Handle incoming WebSocket messages from clients
+  wsManager.onMessage((message) => {
+    if (message.type === "text" && typeof message.data === "string") {
+      store.setText(message.data);
+    } else if (message.type === "file-added" && message.data) {
+      const fileData = message.data as unknown as { id: string; name: string; size: number; mimeType: string; uploadedAt: string };
+      store.addFileFromMetadata({
+        id: fileData.id,
+        name: fileData.name,
+        size: fileData.size,
+        mimeType: fileData.mimeType,
+        uploadedAt: new Date(fileData.uploadedAt),
+      });
+    } else if (message.type === "file-deleted" && typeof message.data === "string") {
+      store.removeFile(message.data);
+    }
+  });
+
   // Subscribe to store changes and broadcast
   store.subscribe(() => {
     wsManager.broadcastState(store.getState());

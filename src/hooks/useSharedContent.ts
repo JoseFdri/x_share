@@ -40,7 +40,7 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
     }
   }, []);
 
-  const { isConnected } = useWebSocket({ onMessage: handleMessage });
+  const { isConnected, send } = useWebSocket({ onMessage: handleMessage });
 
   // Fetch initial state on mount
   useEffect(() => {
@@ -58,27 +58,19 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
     (newText: string) => {
       setText(newText);
 
-      // Debounce API calls
+      // Debounce WebSocket sends
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
       }
 
-      debounceRef.current = setTimeout(async () => {
+      debounceRef.current = setTimeout(() => {
         if (newText !== lastSyncedTextRef.current) {
-          try {
-            await fetch("/api/shared", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ text: newText }),
-            });
-            lastSyncedTextRef.current = newText;
-          } catch (error) {
-            console.error("Failed to update text:", error);
-          }
+          send({ type: "text", data: newText });
+          lastSyncedTextRef.current = newText;
         }
       }, debounceMs);
     },
-    [debounceMs]
+    [debounceMs, send]
   );
 
   const uploadFile = useCallback(async (file: File) => {
@@ -98,17 +90,19 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
       }
 
       const data = await response.json();
+      const uploadedFile = data.file as FileMetadata;
 
-      // Re-fetch state from server
-      const stateRes = await fetch("/api/shared");
-      const state: SharedState = await stateRes.json();
-      setFiles(state.files);
+      // Notify server via WebSocket to broadcast to all clients
+      send({ type: "file-added", data: uploadedFile });
 
-      return data.file as FileMetadata;
+      // Update local state
+      setFiles((prev) => [...prev, uploadedFile]);
+
+      return uploadedFile;
     } finally {
       setIsUploading(false);
     }
-  }, []);
+  }, [send]);
 
   const deleteFile = useCallback(async (id: string) => {
     // Optimistically remove from UI
@@ -125,7 +119,10 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
       setFiles(data.files);
       throw new Error("Delete failed");
     }
-  }, []);
+
+    // Notify server via WebSocket to broadcast to all clients
+    send({ type: "file-deleted", data: id });
+  }, [send]);
 
   const downloadFile = useCallback((id: string, filename: string) => {
     const link = document.createElement("a");

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 
-export type WSMessageType = "state" | "text" | "files" | "connected";
+export type WSMessageType = "state" | "text" | "files" | "connected" | "file-added" | "file-deleted";
 
 export interface WSMessage {
   type: WSMessageType;
@@ -58,6 +58,12 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     };
   }, [onMessage, reconnectInterval]);
 
+  const send = useCallback((message: WSMessage) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify(message));
+    }
+  }, []);
+
   useEffect(() => {
     connect();
 
@@ -71,5 +77,5 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     };
   }, [connect]);
 
-  return { isConnected };
+  return { isConnected, send };
 }
