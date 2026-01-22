@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Box, Flex, Heading } from "@radix-ui/themes";
 import { useSharedContent } from "@/hooks/useSharedContent";
 import { ConnectionInfo } from "./ConnectionInfo";
@@ -8,6 +9,13 @@ import { DropZone } from "./DropZone";
 import { FileList } from "./FileList";
 
 export function ClientApp() {
+  const [isHost, setIsHost] = useState(false);
+
+  useEffect(() => {
+    const hostname = window.location.hostname;
+    setIsHost(hostname === "localhost" || hostname === "127.0.0.1");
+  }, []);
+
   const {
     text,
     files,
@@ -54,7 +62,7 @@ export function ClientApp() {
             </Box>
           </Box>
 
-          <ConnectionInfo isConnected={isConnected} />
+          {isHost && <ConnectionInfo isConnected={isConnected} />}
 
           <TextArea value={text} onChange={updateText} />
 
