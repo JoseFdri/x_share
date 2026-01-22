@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useRef, useCallback, useState } from "react";
+
+export type WSMessageType = "state" | "text" | "files" | "connected";
+
+export interface WSMessage {
+  type: WSMessageType;
+  data: unknown;
+}
+
+interface UseWebSocketOptions {
+  onMessage?: (message: WSMessage) => void;
+  reconnectInterval?: number;
+}
+
+export function useWebSocket(options: UseWebSocketOptions = {}) {
+  const { onMessage, reconnectInterval = 3000 } = options;
+  const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [isConnected, setIsConnected] = useState(false);
+
+  const connect = useCallback(() => {
+    if (typeof window === "undefined") return;
+
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      setIsConnected(true);
+      console.log("[WebSocket] Connected");
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data) as WSMessage;
+        onMessage?.(message);
+      } catch (error) {
+        console.error("[WebSocket] Failed to parse message:", error);
+      }
+    };
+
+    ws.onclose = () => {
+      setIsConnected(false);
+      console.log("[WebSocket] Disconnected, reconnecting...");
+
+      // Attempt to reconnect
+      reconnectTimeoutRef.current = setTimeout(() => {
+        connect();
+      }, reconnectInterval);
+    };
+
+    ws.onerror = (error) => {
+      console.error("[WebSocket] Error:", error);
+    };
+  }, [onMessage, reconnectInterval]);
+
+  useEffect(() => {
+    connect();
+
+    return () => {
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+      }
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
+    };
+  }, [connect]);
+
+  return { isConnected };
+}
