@@ -27,6 +27,7 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
   const [text, setText] = useState(initialState?.text ?? "");
   const [files, setFiles] = useState<FileMetadata[]>(initialState?.files ?? []);
   const [isUploading, setIsUploading] = useState(false);
+  const [clientCount, setClientCount] = useState(0);
 
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const lastSyncedTextRef = useRef(text);
@@ -37,6 +38,8 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
       setText(state.text);
       lastSyncedTextRef.current = state.text;
       setFiles(state.files);
+    } else if (message.type === "client-count") {
+      setClientCount(message.data as number);
     }
   }, []);
 
@@ -138,6 +141,7 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
     files,
     isConnected,
     isUploading,
+    clientCount,
     updateText,
     uploadFile,
     deleteFile,

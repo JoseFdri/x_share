@@ -2,7 +2,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import type { IncomingMessage } from "http";
 import type { SharedState } from "./store";
 
-export type WSMessageType = "state" | "text" | "files" | "connected" | "file-added" | "file-deleted";
+export type WSMessageType = "state" | "text" | "files" | "connected" | "file-added" | "file-deleted" | "client-count";
 
 export interface WSMessage {
   type: WSMessageType;
@@ -24,6 +24,7 @@ class WebSocketManager {
       console.log(
         `[WebSocket] Client connected. Total clients: ${this.clients.size}`
       );
+      this.broadcastClientCount();
 
       ws.on("message", (data) => {
         try {
@@ -39,11 +40,13 @@ class WebSocketManager {
         console.log(
           `[WebSocket] Client disconnected. Total clients: ${this.clients.size}`
         );
+        this.broadcastClientCount();
       });
 
       ws.on("error", (error) => {
         console.error("[WebSocket] Error:", error);
         this.clients.delete(ws);
+        this.broadcastClientCount();
       });
     });
   }
@@ -64,6 +67,10 @@ class WebSocketManager {
 
   broadcastState(state: SharedState): void {
     this.broadcast({ type: "state", data: state });
+  }
+
+  broadcastClientCount(): void {
+    this.broadcast({ type: "client-count", data: this.clients.size });
   }
 
   getClientCount(): number {

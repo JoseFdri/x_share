@@ -21,6 +21,7 @@ export function ClientApp() {
     files,
     isConnected,
     isUploading,
+    clientCount,
     updateText,
     uploadFile,
     deleteFile,
@@ -62,7 +63,7 @@ export function ClientApp() {
             </Box>
           </Box>
 
-          {isHost && <ConnectionInfo isConnected={isConnected} />}
+          {isHost && <ConnectionInfo isConnected={isConnected} clientCount={clientCount} />}
 
           <TextArea value={text} onChange={updateText} />
 

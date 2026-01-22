@@ -5,9 +5,10 @@ import { Box, Text, Badge, Flex, Code } from "@radix-ui/themes";
 
 interface ConnectionInfoProps {
   isConnected: boolean;
+  clientCount: number;
 }
 
-export function ConnectionInfo({ isConnected }: ConnectionInfoProps) {
+export function ConnectionInfo({ isConnected, clientCount }: ConnectionInfoProps) {
   const [serverUrl, setServerUrl] = useState("");
 
   useEffect(() => {
@@ -41,14 +42,24 @@ export function ConnectionInfo({ isConnected }: ConnectionInfoProps) {
             {serverUrl}
           </Code>
         </Box>
-        <Badge
-          color={isConnected ? "green" : "red"}
-          variant="soft"
-          size="2"
-          radius="full"
-        >
-          {isConnected ? "Connected" : "Disconnected"}
-        </Badge>
+        <Flex align="center" gap="2">
+          <Badge
+            color="blue"
+            variant="soft"
+            size="2"
+            radius="full"
+          >
+            {clientCount} {clientCount === 1 ? "client" : "clients"}
+          </Badge>
+          <Badge
+            color={isConnected ? "green" : "red"}
+            variant="soft"
+            size="2"
+            radius="full"
+          >
+            {isConnected ? "Connected" : "Disconnected"}
+          </Badge>
+        </Flex>
       </Flex>
     </Box>
   );

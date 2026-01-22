@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 
-export type WSMessageType = "state" | "text" | "files" | "connected" | "file-added" | "file-deleted";
+export type WSMessageType = "state" | "text" | "files" | "connected" | "file-added" | "file-deleted" | "client-count";
 
 export interface WSMessage {
   type: WSMessageType;
