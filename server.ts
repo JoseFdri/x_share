@@ -29,9 +29,28 @@ app.prepare().then(() => {
     handle(req, res, parsedUrl);
   });
 
-  // Set up WebSocket server
-  const wss = new WebSocketServer({ server, path: "/ws" });
+  // Set up WebSocket server (noServer mode for manual upgrade handling)
+  const wss = new WebSocketServer({ noServer: true });
   wsManager.initialize(wss);
+
+  // Get Next.js upgrade handler for HMR
+  const nextUpgradeHandler = app.getUpgradeHandler();
+  console.log("[Server] Next.js upgrade handler available:", !!nextUpgradeHandler);
+
+  // Handle WebSocket upgrades
+  server.on("upgrade", (req, socket, head) => {
+    const { pathname } = parse(req.url!, true);
+
+    if (pathname === "/ws") {
+      // Handle app WebSocket
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        wss.emit("connection", ws, req);
+      });
+    } else if (nextUpgradeHandler) {
+      // Let Next.js handle HMR and other upgrades
+      nextUpgradeHandler(req, socket, head);
+    }
+  });
 
   // Subscribe to store changes and broadcast
   store.subscribe(() => {

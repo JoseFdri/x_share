@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Box, Text, Badge, Flex, Code } from "@radix-ui/themes";
 
 interface ConnectionInfoProps {
@@ -7,8 +8,27 @@ interface ConnectionInfoProps {
 }
 
 export function ConnectionInfo({ isConnected }: ConnectionInfoProps) {
-  const serverUrl =
-    typeof window !== "undefined" ? window.location.origin : "";
+  const [serverUrl, setServerUrl] = useState("");
+
+  useEffect(() => {
+    async function fetchNetworkIP() {
+      try {
+        const res = await fetch("/api/network");
+        if (res.ok) {
+          const data = await res.json();
+          const port = window.location.port || "3000";
+          const protocol = window.location.protocol;
+          setServerUrl(`${protocol}//${data.ip}:${port}`);
+        } else {
+          setServerUrl(window.location.origin);
+        }
+      } catch {
+        setServerUrl(window.location.origin);
+      }
+    }
+
+    fetchNetworkIP();
+  }, []);
 
   return (
     <Box className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">

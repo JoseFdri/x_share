@@ -98,6 +98,12 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
       }
 
       const data = await response.json();
+
+      // Re-fetch state from server
+      const stateRes = await fetch("/api/shared");
+      const state: SharedState = await stateRes.json();
+      setFiles(state.files);
+
       return data.file as FileMetadata;
     } finally {
       setIsUploading(false);
@@ -105,11 +111,18 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
   }, []);
 
   const deleteFile = useCallback(async (id: string) => {
+    // Optimistically remove from UI
+    setFiles((prev) => prev.filter((file) => file.id !== id));
+
     const response = await fetch(`/api/files/${id}`, {
       method: "DELETE",
     });
 
     if (!response.ok) {
+      // Refetch state if delete failed
+      const stateRes = await fetch("/api/shared");
+      const data: SharedState = await stateRes.json();
+      setFiles(data.files);
       throw new Error("Delete failed");
     }
   }, []);
