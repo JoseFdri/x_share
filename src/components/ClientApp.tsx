@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Box, Flex, Heading } from "@radix-ui/themes";
+import { Box, Flex, Heading, Callout, Badge } from "@radix-ui/themes";
 import { useSharedContent } from "@/hooks/useSharedContent";
 import { ConnectionInfo } from "./ConnectionInfo";
 import { TextArea } from "./TextArea";
@@ -20,6 +20,7 @@ export function ClientApp() {
     text,
     files,
     isConnected,
+    connectionError,
     isUploading,
     clientCount,
     updateText,
@@ -63,7 +64,25 @@ export function ClientApp() {
             </Box>
           </Box>
 
-          {isHost && <ConnectionInfo isConnected={isConnected} clientCount={clientCount} />}
+          {connectionError && (
+            <Callout.Root color="red" size="2">
+              <Callout.Text>
+                {connectionError}. Retrying...
+              </Callout.Text>
+            </Callout.Root>
+          )}
+
+          {isHost ? (
+            <ConnectionInfo isConnected={isConnected} clientCount={clientCount} />
+          ) : (
+            isConnected && (
+              <Flex justify="center">
+                <Badge color="green" variant="soft" size="2" radius="full">
+                  Connected to host
+                </Badge>
+              </Flex>
+            )
+          )}
 
           <TextArea value={text} onChange={updateText} />
 

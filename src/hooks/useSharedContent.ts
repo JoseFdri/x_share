@@ -43,7 +43,7 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
     }
   }, []);
 
-  const { isConnected, send } = useWebSocket({ onMessage: handleMessage });
+  const { isConnected, connectionError, send } = useWebSocket({ onMessage: handleMessage });
 
   // Fetch initial state on mount
   useEffect(() => {
@@ -140,6 +140,7 @@ export function useSharedContent(options: UseSharedContentOptions = {}) {
     text,
     files,
     isConnected,
+    connectionError,
     isUploading,
     clientCount,
     updateText,

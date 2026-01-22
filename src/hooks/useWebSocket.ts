@@ -19,6 +19,7 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
 
   const connect = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -26,36 +27,45 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${protocol}//${window.location.host}/ws`;
 
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
+    try {
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
 
-    ws.onopen = () => {
-      setIsConnected(true);
-      console.log("[WebSocket] Connected");
-    };
+      ws.onopen = () => {
+        setIsConnected(true);
+        setConnectionError(null);
+        console.log("[WebSocket] Connected");
+      };
 
-    ws.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data) as WSMessage;
-        onMessage?.(message);
-      } catch (error) {
-        console.error("[WebSocket] Failed to parse message:", error);
-      }
-    };
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data) as WSMessage;
+          onMessage?.(message);
+        } catch (error) {
+          console.error("[WebSocket] Failed to parse message:", error);
+        }
+      };
 
-    ws.onclose = () => {
-      setIsConnected(false);
-      console.log("[WebSocket] Disconnected, reconnecting...");
+      ws.onclose = () => {
+        setIsConnected(false);
+        console.log("[WebSocket] Disconnected, reconnecting...");
 
-      // Attempt to reconnect
+        // Attempt to reconnect
+        reconnectTimeoutRef.current = setTimeout(() => {
+          connect();
+        }, reconnectInterval);
+      };
+
+      ws.onerror = () => {
+        setConnectionError("Unable to connect to server");
+      };
+    } catch {
+      setConnectionError("Unable to connect to server");
+      // Attempt to reconnect after error
       reconnectTimeoutRef.current = setTimeout(() => {
         connect();
       }, reconnectInterval);
-    };
-
-    ws.onerror = (error) => {
-      console.error("[WebSocket] Error:", error);
-    };
+    }
   }, [onMessage, reconnectInterval]);
 
   const send = useCallback((message: WSMessage) => {
@@ -77,5 +87,5 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     };
   }, [connect]);
 
-  return { isConnected, send };
+  return { isConnected, connectionError, send };
 }
